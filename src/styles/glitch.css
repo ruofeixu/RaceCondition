@@ -1,0 +1,110 @@
+/*
+ * 界面崩坏视觉效果（§9）。
+ * 通过 body 上的 data-glitch-stage 属性逐级启用。
+ * 所有效果纯 CSS，不影响游戏逻辑；可通过设置关闭。
+ */
+
+@keyframes glitch-shift {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  92% {
+    transform: translate(0, 0);
+  }
+  94% {
+    transform: translate(-1px, 1px);
+  }
+  96% {
+    transform: translate(1px, -1px);
+  }
+}
+
+@keyframes glitch-flicker {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  97% {
+    opacity: 1;
+  }
+  98% {
+    opacity: 0.6;
+  }
+  99% {
+    opacity: 0.9;
+  }
+}
+
+@keyframes glitch-jitter {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(0.5px);
+  }
+}
+
+/* 阶段 1：偶发 1px 错位 */
+[data-glitch-stage='1'] .glitch-target {
+  animation: glitch-shift 6s infinite steps(1);
+}
+
+/* 阶段 2：闪烁 + 数字抖动 */
+[data-glitch-stage='2'] .glitch-target {
+  animation:
+    glitch-shift 4s infinite steps(1),
+    glitch-flicker 5s infinite;
+}
+[data-glitch-stage='2'] .glitch-number {
+  animation: glitch-jitter 0.4s infinite;
+}
+
+/* 阶段 3：更频繁 + 色散 */
+[data-glitch-stage='3'] .glitch-target {
+  animation:
+    glitch-shift 2.5s infinite steps(1),
+    glitch-flicker 3s infinite;
+  text-shadow:
+    0.5px 0 #ff003c,
+    -0.5px 0 #4ecdc4;
+}
+
+/* 阶段 4：剧烈 */
+[data-glitch-stage='4'] .glitch-target {
+  animation:
+    glitch-shift 1.2s infinite steps(1),
+    glitch-flicker 1.5s infinite;
+  text-shadow:
+    1px 0 #ff003c,
+    -1px 0 #4ecdc4;
+}
+
+/* 阶段 5：终局——界面冻结 + 整体抖动 */
+[data-glitch-stage='5'] {
+  animation: glitch-shift 0.8s infinite steps(1);
+  pointer-events: none;
+}
+
+/* 被崩坏锁定的选项（阶段 3）：红色虚线描边，传达"权限被拒" */
+.glitch-locked {
+  border-style: dashed !important;
+  border-color: rgba(255, 0, 60, 0.5) !important;
+  color: #6a6a6a !important;
+}
+
+/* 扫描线叠加层（阶段 3+） */
+.glitch-scanlines {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 50;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0) 0px,
+    rgba(0, 0, 0, 0) 2px,
+    rgba(0, 0, 0, 0.15) 3px
+  );
+  mix-blend-mode: multiply;
+}
